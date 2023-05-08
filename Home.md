@@ -17,3 +17,18 @@ LEFT JOIN (
   FROM TableB
 ) latestB ON A.ID = latestB.ID AND latestB.row_num = 1
 LEFT JOIN TableB B ON latestB.ID = B.ID AND latestB.date = B.date
+
+
+from pyspark.sql.functions import desc, row_number
+from pyspark.sql.window import Window
+
+# Assuming your DataFrame is called "df" and has columns "ID", "date", and other columns
+
+# Define the window specification
+w = Window.partitionBy("ID").orderBy(desc("date"))
+
+# Define the row number column
+df = df.withColumn("row_num", row_number().over(w))
+
+# Select the latest row for each ID
+df_latest = df.filter(df.row_num == 1).drop("row_num")
